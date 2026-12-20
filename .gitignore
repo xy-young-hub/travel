@@ -1,0 +1,23 @@
+# Maven
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 日志与本地文件
+*.log
+logs/
+classpath.txt
+
+# 本地配置（真实密码/Key 只放本地或环境变量，不要提交）
+application-local.yml
+application-local.yaml
+*.bak
+.env
+
+# 操作系统
+.DS_Store
+Thumbs.db

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.resterant.travel.post.mapper.PostMapper">
+
+
+    <select id="selectPostListByMapIds" resultType="com.resterant.travel.post.entity.Post">
+
+
+        SELECT * FROM post WHERE travel_destination=#{mapId} ORDER BY created_at DESC
+
+    </select>
+
+    <select id="selectHotPosts" resultType="com.resterant.travel.post.entity.Post">
+        SELECT * FROM post ORDER BY like_count DESC LIMIT #{limit}
+    </select>
+</mapper>

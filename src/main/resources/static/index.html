@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f766e">
+    <title>旅行社区 · AI 行程规划</title>
+    <link rel="stylesheet" href="/css/app.css?v=20261202b">
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- ==================== 登录 / 注册 ==================== -->
+<section id="auth" class="auth hidden">
+    <div class="auth-hero">
+        <div class="brand">TRAVEL · AI</div>
+        <h1>把想去的地方<br>交给 AI 规划</h1>
+        <p>和 AI 聊几句生成一份行程，再一键发布到社区</p>
+    </div>
+    <div class="auth-card">
+        <div class="auth-tabs">
+            <button id="tab-login" class="active" type="button">登录</button>
+            <button id="tab-register" type="button">注册</button>
+        </div>
+        <label class="field">用户名
+            <input id="in-user" type="text" placeholder="请输入用户名" autocomplete="username">
+        </label>
+        <label class="field">密码
+            <input id="in-pass" type="password" placeholder="请输入密码（至少 6 位）" autocomplete="current-password">
+        </label>
+        <label id="wrap-confirm" class="field hidden">确认密码
+            <input id="in-confirm" type="password" placeholder="请再次输入密码" autocomplete="new-password">
+        </label>
+        <button id="btn-submit" class="btn-primary" type="button">登录</button>
+        <p class="hint center">第一次使用？点上面的「注册」创建账号即可</p>
+    </div>
+</section>
+
+<!-- ==================== 主应用 ==================== -->
+<div id="app" class="app hidden">
+    <header class="topbar">
+        <div class="topbar-title" id="page-title">社区</div>
+        <div class="topbar-user">
+            <span id="me-avatar" class="avatar sm">U</span>
+            <span id="me-name">—</span>
+            <button id="btn-logout" class="link" type="button">退出</button>
+        </div>
+    </header>
+
+    <!-- 社区 -->
+    <main id="view-feed" class="view">
+        <div class="feed-toolbar">
+            <div class="seg" id="sort-seg">
+                <button data-sort="latest" class="active" type="button">最新</button>
+                <button data-sort="hot" type="button">最热</button>
+            </div>
+            <div class="search">
+                <input id="in-search" type="text" placeholder="搜索目的地，如 成都">
+                <button id="btn-search" type="button">搜索</button>
+            </div>
+        </div>
+        <div id="feed-list" class="feed-list"></div>
+        <button id="btn-more" class="btn-more hidden" type="button">加载更多</button>
+        <div id="feed-empty" class="empty hidden">还没有帖子<br>去「AI 规划」聊两句，一键发布吧</div>
+    </main>
+
+    <!-- AI 规划 -->
+    <main id="view-ai" class="view hidden">
+        <div class="chat-head">
+            <div>
+                <strong>AI 行程规划</strong>
+                <p>说说目的地、天数、人数、预算和偏好，AI 会给出完整行程</p>
+            </div>
+            <div class="chat-head-actions">
+                <button id="btn-history" class="link" type="button">历史</button>
+                <button id="btn-new-chat" class="link" type="button">新对话</button>
+            </div>
+        </div>
+        <div id="chat-list" class="chat-list"></div>
+        <div class="chat-input">
+            <textarea id="in-chat" rows="1" placeholder="例如：五一去成都玩 3 天，两个人，预算 3000，喜欢美食和古镇"></textarea>
+            <button id="btn-send" class="btn-primary" type="button">发送</button>
+        </div>
+    </main>
+
+    <!-- 消息 -->
+    <main id="view-msg" class="view hidden">
+        <div class="feed-toolbar">
+            <div class="seg"><button class="active" type="button">全部通知</button></div>
+            <button id="btn-readall" class="link" type="button">全部已读</button>
+        </div>
+        <div id="msg-list" class="msg-list"></div>
+        <div id="msg-empty" class="empty hidden">暂时没有通知</div>
+    </main>
+
+    <!-- 我的 -->
+    <main id="view-me" class="view hidden">
+        <div class="me-card">
+            <span id="me-avatar2" class="avatar lg">U</span>
+            <div>
+                <div id="me-name2" class="me-name">—</div>
+                <div class="me-sub" id="me-sub">我的帖子 0 篇</div>
+            </div>
+        </div>
+        <div class="section-title">我发布的帖子</div>
+        <div id="my-list" class="feed-list"></div>
+        <div id="my-empty" class="empty hidden">还没发过帖子</div>
+    </main>
+
+    <nav class="tabbar">
+        <button data-view="feed" class="active" type="button"><i>🗺️</i><span>社区</span></button>
+        <button data-view="ai" type="button"><i>🤖</i><span>AI 规划</span></button>
+        <button data-view="msg" type="button"><i>🔔</i><span>消息</span><b id="badge" class="badge hidden">0</b></button>
+        <button data-view="me" type="button"><i>👤</i><span>我的</span></button>
+    </nav>
+</div>
+
+<!-- ==================== 历史会话 ==================== -->
+<div id="history" class="sheet hidden">
+    <div class="sheet-mask" data-close></div>
+    <div class="sheet-body">
+        <button class="sheet-close" data-close type="button">×</button>
+        <h3 class="sheet-title">历史会话</h3>
+        <p class="hint">点一条会话即可载入对话，并接着往下聊</p>
+        <div id="history-list" class="history-list"></div>
+    </div>
+</div>
+
+<!-- ==================== 帖子详情 ==================== -->
+<div id="detail" class="sheet hidden">
+    <div class="sheet-mask" data-close></div>
+    <div class="sheet-body">
+        <button class="sheet-close" data-close type="button">×</button>
+        <div id="detail-content"></div>
+    </div>
+</div>
+
+<!-- ==================== 发布弹层 ==================== -->
+<div id="publish" class="modal hidden">
+    <div class="modal-mask" data-close></div>
+    <div class="modal-body">
+        <h3>发布到社区</h3>
+        <p class="hint">AI 生成的行程会一起带上，写一句你的真实感受吧</p>
+        <textarea id="in-publish" rows="3" placeholder="例如：成都三天两夜，行程不赶，火锅太香了"></textarea>
+        <div class="modal-actions">
+            <button class="btn-ghost" data-close type="button">取消</button>
+            <button id="btn-publish-ok" class="btn-primary" type="button">发布</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js?v=20261202b"></script>
+</body>
+</html>

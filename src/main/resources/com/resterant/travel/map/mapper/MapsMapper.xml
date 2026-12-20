@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.resterant.travel.map.mapper.MapsMapper">
+
+
+    <select id="selectMapsListByAddress" resultType="com.resterant.travel.map.entity.Maps">
+
+
+        SELECT * FROM maps WHERE formatted_address LIKE CONCAT('%', #{address}, '%') ORDER BY created_at ASC
+
+
+
+
+    </select>
+</mapper>
+        <!-- DELETE FROM flyway_schema_history WHERE version = '2';-->

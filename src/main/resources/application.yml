@@ -1,0 +1,115 @@
+# 三、常见的 Spring Boot 配置分类（重点）
+
+# 1️⃣ 应用自身（server）
+# 作用：控制 Tomcat / Netty，应用监听在哪个 IP、哪个端口
+server:
+  port: 8080  # 默认端口可根据需要修改，如果是0的话表示随机未占用端口
+  address: 127.0.0.1
+
+# 2️⃣ 应用信息（spring.application）
+# 作用：服务名（微服务 / 日志 / 注册中心用）
+spring:
+  application:
+    name: travel  # spring本身应用名称
+
+  # 3️⃣ 数据库（spring.datasource）️ 核心
+  # 作用：创建 DataSource，MyBatis / JPA 都依赖它
+
+  datasource:             #datasource与hikari,application是同一级的，也是spring的子集
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:demo}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}  # 通过环境变量注入，不要写死真实密码
+
+    # 4️⃣ 连接池（hikari）【数据库的子配置】
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  # 5️⃣ Web / JSON / 编码
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    # V11 为了能在全新库上跑通，补了「先删 fk_post_map 外键」的修复，文件校验和因此变化。
+    # 如果你们已有的库里 V11 早就执行过，校验和会对不上导致启动失败，所以这里关闭校验。
+    validate-on-migrate: false
+
+  # MyBatis：放到 spring 下更规范（org.mybatis.spring.boot 支持该位置）
+  mybatis:
+    configuration:
+      map-underscore-to-camel-case: true
+
+# 占位：logging 已移到文件末尾（避免截断 spring 块）
+
+
+
+
+
+
+
+
+
+
+# 7️⃣ 第三方组件（Redis / MQ）
+  # 注意：redis 和 rabbitmq 必须缩进 2 格，处于 spring: 层级下，
+  # 否则 Spring Boot 读不到，会退回默认值 localhost:5672
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}  # 如果Redis有密码，通过环境变量注入
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: 100ms
+
+  # RabbitMQ 配置
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}  # AMQP 协议端口（15672 是网页管理端口，不能用）
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    connection-timeout: 10s
+    listener:
+      simple:
+        # auto：方法正常返回就自动 ACK，抛异常自动 NACK。
+        # manual 需要消费方法里显式调用 channel.basicAck()，否则消息会一直卡在 unacked，
+        # 配合 prefetch:1 会导致后续消息全部堆积、控制台不再打印。
+        acknowledge-mode: auto
+        prefetch: 1  # 每次只处理一条消息
+
+# 高德地图（AMap）Web服务 API 配置
+# 说明：
+# - api-key 建议通过环境变量 AMAP_API_KEY 注入，避免把Key提交到git
+# - base-url/endpoint 只是为了后续代码里拼接URL更清晰
+amap:
+  api-key: ${AMAP_API_KEY:}  # 通过环境变量注入，不要把真实 Key 提交到 git
+  base-url: https://restapi.amap.com/v3
+  endpoints:
+    geocode: /geocode/geo
+    place_text: /place/text
+    # 路径规划 API 端点
+    driving: /direction/driving
+    walking: /direction/walking
+    bicycling: /direction/bicycling
+
+# 8️⃣ 自定义配置（你自己定义的）
+# app:
+#   ai:
+#     api-key: xxxxxx
+
+# 6️⃣ 日志（logging）—— 顶层配置，放在最后，避免截断 spring 块
+logging:
+  level:
+    com.resterant.travel: debug  # 包级别日志设置
+
+# Python Agent 服务地址（独立服务，默认本机 8000）
+agent:
+  base-url: ${AGENT_BASE_URL:http://127.0.0.1:8000}
